@@ -29,8 +29,6 @@ export const metadata: Metadata = {
     description: "Free screenshot generator for Play Store & App Store",
   },
 };
-import { Navbar } from "@/components/ui/Navbar";
-import { Footer } from "@/components/Footer";
 
 export default function RootLayout({
   children,
@@ -42,9 +40,7 @@ export default function RootLayout({
       <body
         className={`${plusJakarta.variable} ${spaceGrotesk.variable} antialiased`}
       >
-        <Navbar />
         {children}
-        <Footer />
       </body>
     </html>
   );

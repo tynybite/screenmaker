@@ -28,11 +28,18 @@ const Magnet: React.FC<MagnetProps> = ({
   const [position, setPosition] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const magnetRef = useRef<HTMLDivElement>(null);
 
+  // Reset position when disabled changes
   useEffect(() => {
     if (disabled) {
-      setPosition({ x: 0, y: 0 });
-      return;
+      // Use setTimeout to avoid synchronous state update warning during render phase
+      const timer = setTimeout(() => setPosition({ x: 0, y: 0 }), 0);
+      return () => clearTimeout(timer);
     }
+  }, [disabled]);
+
+
+  useEffect(() => {
+    if (disabled) return;
 
     const handleMouseMove = (e: MouseEvent) => {
       if (!magnetRef.current) return;
@@ -59,7 +66,7 @@ const Magnet: React.FC<MagnetProps> = ({
     return () => {
       window.removeEventListener('mousemove', handleMouseMove);
     };
-  }, [padding, disabled, magnetStrength]);
+  }, [disabled, padding, magnetStrength]);
 
   const transitionStyle = isActive ? activeTransition : inactiveTransition;
 

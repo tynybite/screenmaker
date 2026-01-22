@@ -10,11 +10,14 @@ interface FloatingDeviceProps {
 }
 
 // Optimized FloatingDevice using CSS animation for zero-overhead float
-const FloatingDevice: React.FC<FloatingDeviceProps> = ({ className = '', delay = 0 }) => {
+const FloatingDevice: React.FC<FloatingDeviceProps & { animateEntry?: boolean }> = ({ className = '', delay = 0, animateEntry = true }) => {
+  // For LCP, we want the main device to be visible immediately if animateEntry is false
+  const initial = animateEntry ? { opacity: 0, y: 40 } : { opacity: 1, y: 0 };
+  
   return (
     <motion.div
       className={`relative ${className}`}
-      initial={{ opacity: 0, y: 40 }}
+      initial={initial}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.6, delay, ease: 'easeOut' }}
     >
@@ -99,8 +102,8 @@ const FloatingDevices: React.FC = () => {
         {/* Tablet behind - Positioned relative to cluster */}
         <FloatingTablet className="absolute -left-12 top-1/2 -translate-y-1/2 z-10 opacity-90 scale-90" delay={0.2} />
         
-        {/* Main phone - Centered */}
-        <FloatingDevice className="relative z-20 scale-100 md:scale-110" delay={0.1} />
+        {/* Main phone - Centered - No entry animation for LCP */}
+        <FloatingDevice className="relative z-20 scale-100 md:scale-110" delay={0.1} animateEntry={false} />
         
         {/* Small phone - Positioned relative to cluster */}
         <motion.div

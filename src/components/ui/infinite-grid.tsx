@@ -1,12 +1,11 @@
 "use client";
 
-import React, { useState, useRef } from "react";
+import React, { useRef } from "react";
 import { cn } from "@/lib/utils";
 import { 
   motion, 
   useMotionValue, 
-  useMotionTemplate, 
-  useAnimationFrame 
+  useMotionTemplate
 } from "framer-motion";
 
 interface InfiniteGridProps {
@@ -26,19 +25,6 @@ export const InfiniteGrid = ({ children, className }: InfiniteGridProps) => {
     mouseY.set(e.clientY - top);
   };
 
-  const gridOffsetX = useMotionValue(0);
-  const gridOffsetY = useMotionValue(0);
-
-  const speedX = 0.5; 
-  const speedY = 0.5;
-
-  useAnimationFrame(() => {
-    const currentX = gridOffsetX.get();
-    const currentY = gridOffsetY.get();
-    gridOffsetX.set((currentX + speedX) % 40);
-    gridOffsetY.set((currentY + speedY) % 40);
-  });
-
   const maskImage = useMotionTemplate`radial-gradient(300px circle at ${mouseX}px ${mouseY}px, black, transparent)`;
 
   return (
@@ -50,14 +36,15 @@ export const InfiniteGrid = ({ children, className }: InfiniteGridProps) => {
         className
       )}
     >
+      {/* CSS-animated grid pattern - no JS overhead */}
       <div className="absolute inset-0 z-0 opacity-[0.05] pointer-events-none">
-        <GridPattern offsetX={gridOffsetX} offsetY={gridOffsetY} />
+        <GridPatternCSS />
       </div>
       <motion.div 
         className="absolute inset-0 z-0 opacity-40 pointer-events-none"
         style={{ maskImage, WebkitMaskImage: maskImage }}
       >
-        <GridPattern offsetX={gridOffsetX} offsetY={gridOffsetY} />
+        <GridPatternCSS />
       </motion.div>
 
       <div className="absolute inset-0 pointer-events-none z-0">
@@ -73,17 +60,16 @@ export const InfiniteGrid = ({ children, className }: InfiniteGridProps) => {
   );
 };
 
-const GridPattern = ({ offsetX, offsetY }: { offsetX: any, offsetY: any }) => {
+// CSS-only grid pattern with animation - zero JS overhead
+const GridPatternCSS = () => {
   return (
-    <svg className="w-full h-full">
+    <svg className="w-full h-full animate-grid-scroll">
       <defs>
-        <motion.pattern
-          id="grid-pattern"
+        <pattern
+          id="grid-pattern-css"
           width="40"
           height="40"
           patternUnits="userSpaceOnUse"
-          x={offsetX}
-          y={offsetY}
         >
           <path
             d="M 40 0 L 0 0 0 40"
@@ -92,9 +78,9 @@ const GridPattern = ({ offsetX, offsetY }: { offsetX: any, offsetY: any }) => {
             strokeWidth="1"
             className="text-muted-foreground" 
           />
-        </motion.pattern>
+        </pattern>
       </defs>
-      <rect width="100%" height="100%" fill="url(#grid-pattern)" />
+      <rect width="200%" height="200%" fill="url(#grid-pattern-css)" />
     </svg>
   );
 };
