@@ -70,9 +70,47 @@ body {
   color: var(--foreground);
 }
 
-/* Smooth scrolling */
+/* Smooth scrolling - with reduced motion support */
 html {
   scroll-behavior: smooth;
+}
+
+/* Reduced motion support for accessibility */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  
+  /* Allow essential transforms but disable decorative ones */
+  .parallax-slow,
+  .parallax-fast,
+  .float-animation,
+  .blob {
+    animation: none !important;
+    transform: none !important;
+  }
+}
+
+/* GPU acceleration for parallax elements */
+.gpu-accelerated {
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+}
+
+/* Lightweight parallax - CSS only */
+.parallax-bg {
+  transform: translateZ(0);
+  will-change: transform;
 }
 
 /* Animated gradient background */
