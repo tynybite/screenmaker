@@ -1,0 +1,177 @@
+'use client';
+
+import React, { useRef, useEffect, useState } from 'react';
+import { RotateCw, Maximize2 } from 'lucide-react';
+
+interface TransformControlsProps {
+  scale: number;
+  rotation: number;
+  canvasScale: number; // To keep handles constant size
+  onTransformChange: (transform: { scale?: number; rotation?: number }) => void;
+  onDelete?: () => void;
+  children: React.ReactNode;
+}
+
+export const TransformControls = ({
+  scale,
+  rotation,
+  canvasScale = 1,
+  onTransformChange,
+  onDelete,
+  children,
+}: TransformControlsProps) => {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const dragRef = useRef<{
+    startX: number;
+    startY: number;
+    startScale: number;
+    startRotation: number;
+    mode: 'resize' | 'rotate' | null;
+  }>({ startX: 0, startY: 0, startScale: 1, startRotation: 0, mode: null });
+
+  // Handle Resize Drag
+  const handleResizeStart = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    dragRef.current = {
+      startX: e.clientX,
+      startY: e.clientY,
+      startScale: scale,
+      startRotation: rotation,
+      mode: 'resize',
+    };
+    document.addEventListener('mousemove', handleMouseMove);
+    document.addEventListener('mouseup', handleMouseUp);
+  };
+
+  // Handle Rotate Drag
+  const handleRotateStart = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    dragRef.current = {
+      startX: e.clientX,
+      startY: e.clientY,
+      startScale: scale,
+      startRotation: rotation,
+      mode: 'rotate',
+    };
+    document.addEventListener('mousemove', handleMouseMove);
+    document.addEventListener('mouseup', handleMouseUp);
+  };
+
+  const handleMouseMove = (e: MouseEvent) => {
+    if (!dragRef.current.mode || !containerRef.current) return;
+
+    const { startX, startY, startScale, startRotation, mode } = dragRef.current;
+    
+    if (mode === 'resize') {
+      // Simple distance-based scaling from center
+      const centerX = containerRef.current.getBoundingClientRect().left + containerRef.current.offsetWidth / 2;
+      const centerY = containerRef.current.getBoundingClientRect().top + containerRef.current.offsetHeight / 2;
+      
+      const startDist = Math.hypot(startX - centerX, startY - centerY);
+      const currentDist = Math.hypot(e.clientX - centerX, e.clientY - centerY);
+      
+      const scaleFactor = currentDist / startDist;
+      const newScale = Math.max(0.2, Math.min(3, startScale * scaleFactor));
+      
+      onTransformChange({ scale: newScale });
+    } else if (mode === 'rotate') {
+      // Rotation based on angle from center
+      const rect = containerRef.current.getBoundingClientRect();
+      const centerX = rect.left + rect.width / 2;
+      const centerY = rect.top + rect.height / 2;
+      
+      // Calculate angle
+      const angle = Math.atan2(e.clientY - centerY, e.clientX - centerX) * (180 / Math.PI);
+      // Adjust to make bottom handle 0 degrees relative to start
+      // Initial click was at bottom (90 deg usually)
+      
+      // Simpler approach: Delta x maps to rotation
+      const deltaX = e.clientX - startX;
+      // Invert deltaX for correct rotation direction (drag right -> rotate CCW relative to bottom handle)
+      const newRotation = startRotation - deltaX;
+      
+      onTransformChange({ rotation: newRotation });
+    }
+  };
+
+  const handleMouseUp = () => {
+    dragRef.current.mode = null;
+    document.removeEventListener('mousemove', handleMouseMove);
+    document.removeEventListener('mouseup', handleMouseUp);
+  };
+
+  // Selection Border Style
+  const borderStyle = "absolute border-2 border-blue-500 pointer-events-none transition-all duration-75";
+  const handleStyle = "absolute w-6 h-6 bg-white border border-gray-200 rounded-full shadow-md flex items-center justify-center cursor-pointer pointer-events-auto hover:bg-gray-50 text-blue-600";
+
+  return (
+    <div 
+      className="relative flex items-center justify-center group"
+      ref={containerRef}
+      style={{
+        transform: `scale(${scale}) rotate(${rotation}deg)`,
+        transformOrigin: 'center center',
+        transition: dragRef.current.mode ? 'none' : 'transform 0.1s ease-out'
+      }}
+    >
+      {/* Content (Device) */}
+      <div className="relative z-10 pointer-events-none select-none">
+        {children}
+      </div>
+
+      {/* Selection Border (Around Content) */}
+      <div className="absolute inset-0 border-2 border-blue-500 rounded-3xl pointer-events-none z-20" />
+
+      {/* Resize Handle (Bottom Right) */}
+      <div 
+        className={`${handleStyle}`}
+        style={{ 
+          bottom: -15, 
+          right: -15,
+          transform: `scale(${1/scale})`, // Counter-scale handles
+        }}
+        onMouseDown={handleResizeStart}
+        title="Resize"
+      >
+        <Maximize2 className="w-3 h-3 rotate-90" />
+      </div>
+
+      {/* Rotate Handle (Bottom Center) */}
+      <div 
+        className={`${handleStyle}`}
+        style={{ 
+          bottom: -40, 
+          left: '50%',
+          marginLeft: -12,
+          transform: `scale(${1/scale})`, // Counter-scale handles
+        }}
+        onMouseDown={handleRotateStart}
+        title="Rotate"
+      >
+        <RotateCw className="w-3 h-3" />
+      </div>
+
+      {/* Delete Button (Top Right) */}
+      {onDelete && (
+        <div
+          className="absolute w-6 h-6 bg-red-500 border border-red-600 rounded-full shadow-md flex items-center justify-center cursor-pointer hover:bg-red-600 text-white z-30"
+          style={{
+            top: -12,
+            right: -12,
+            transform: `scale(${1/scale})`,
+          }}
+          onClick={(e) => {
+            e.stopPropagation();
+            onDelete();
+          }}
+          title="Delete"
+        >
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </div>
+      )}
+    </div>
+  );
+};

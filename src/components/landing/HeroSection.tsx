@@ -13,6 +13,7 @@ import {
   Star,
   Box
 } from 'lucide-react';
+import Link from 'next/link';
 
 import Magnet from '@/components/ui/Magnet';
 import FloatingDevices from '@/components/landing/FloatingDevices';
@@ -120,22 +121,24 @@ export default function HeroSection() {
                 transition={{ duration: 0.6, delay: 0.6 }}
                 className="flex flex-col sm:flex-row gap-3 justify-center lg:justify-start mb-10"
               >
-                <Magnet padding={50} magnetStrength={1.5}>
-                  <motion.button
-                    whileHover={{ scale: 1.05, y: -1 }}
-                    whileTap={{ scale: 0.95 }}
-                    className="group relative px-6 py-2.5 bg-slate-900 text-white font-semibold text-base rounded-none shadow-lg shadow-slate-900/20 hover:shadow-xl hover:shadow-slate-900/30 transition-all overflow-hidden cursor-pointer whitespace-nowrap"
-                  >
-                    {/* Subtle animated gradient background on hover */}
-                    <motion.div 
-                      className="absolute inset-0 bg-gradient-to-r from-coral-500 via-orange-500 to-teal-500 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-                    />
-                    <span className="relative z-10 flex items-center gap-2">
-                      Start Creating
-                      <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
-                    </span>
-                  </motion.button>
-                </Magnet>
+                <Link href="/studio">
+                  <Magnet padding={50} magnetStrength={1.5}>
+                    <motion.button
+                      whileHover={{ scale: 1.05, y: -1 }}
+                      whileTap={{ scale: 0.95 }}
+                      className="group relative px-6 py-2.5 bg-slate-900 text-white font-semibold text-base rounded-none shadow-lg shadow-slate-900/20 hover:shadow-xl hover:shadow-slate-900/30 transition-all overflow-hidden cursor-pointer whitespace-nowrap"
+                    >
+                      {/* Subtle animated gradient background on hover */}
+                      <motion.div 
+                        className="absolute inset-0 bg-gradient-to-r from-coral-500 via-orange-500 to-teal-500 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+                      />
+                      <span className="relative z-10 flex items-center gap-2">
+                        Start Creating
+                        <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+                      </span>
+                    </motion.button>
+                  </Magnet>
+                </Link>
                 
                 <motion.button
                   whileHover={{ scale: 1.05, backgroundColor: '#f8fafc' }}

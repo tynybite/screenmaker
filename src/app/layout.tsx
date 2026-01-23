@@ -39,6 +39,7 @@ export default function RootLayout({
     <html lang="en" className="scroll-smooth">
       <body
         className={`${plusJakarta.variable} ${spaceGrotesk.variable} antialiased`}
+        suppressHydrationWarning
       >
         {children}
       </body>
