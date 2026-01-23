@@ -1,0 +1,91 @@
+<!doctype html>
+<html>
+  <head>
+    <style>
+      body {
+        margin: 0;
+        font-family: sans-serif;
+        padding: 20px;
+        color: #333;
+      }
+      h2 {
+        margin-top: 0;
+        font-size: 16px;
+        margin-bottom: 20px;
+      }
+      p {
+        font-size: 12px;
+        color: #666;
+      }
+      textarea {
+        width: 100%;
+        height: 300px;
+        font-family: monospace;
+        font-size: 11px;
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        background: #f5f5f5;
+        color: #333;
+        margin-bottom: 10px;
+        display: block;
+        box-sizing: border-box;
+        resize: none;
+      }
+      button {
+        padding: 8px 16px;
+        background: #007aff;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        font-weight: 600;
+        cursor: pointer;
+        width: 100%;
+      }
+      button:hover {
+        background: #0062cc;
+      }
+      .error {
+        color: red;
+        font-size: 12px;
+        margin-top: 10px;
+      }
+    </style>
+  </head>
+  <body>
+    <h2>ScreenMaker Bridge</h2>
+    <p>Select Frames to export as Template frames.</p>
+    <textarea
+      id="output"
+      readonly
+      placeholder="Select a Frame and run plugin..."
+    ></textarea>
+    <button id="copy">Copy JSON to Clipboard</button>
+    <p id="msg"></p>
+
+    <script>
+      window.onmessage = (event) => {
+        const msg = event.data.pluginMessage;
+        if (msg.type === "export") {
+          document.getElementById("output").value = msg.json;
+          document.getElementById("msg").innerText =
+            `${msg.count} frames processed.`;
+          document.getElementById("msg").className = "";
+        } else if (msg.type === "error") {
+          document.getElementById("msg").innerText = msg.text;
+          document.getElementById("msg").className = "error";
+        }
+      };
+
+      document.getElementById("copy").onclick = () => {
+        const el = document.getElementById("output");
+        el.select();
+        document.execCommand("copy");
+        document.getElementById("copy").innerText = "Copied!";
+        setTimeout(() => {
+          document.getElementById("copy").innerText = "Copy JSON to Clipboard";
+        }, 2000);
+      };
+    </script>
+  </body>
+</html>

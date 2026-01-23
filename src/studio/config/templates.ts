@@ -22,6 +22,194 @@ const DEFAULT_TEXT_STYLE: TextStyle = {
 
 export const TEMPLATES: Template[] = [
   {
+    "id": "tpl_julr4wec9",
+    "name": "Clean Green Grid",
+    "description": "Professional 6-frame layout with alternating headlines and feature badges.",
+    "thumbnail": "#f2f8f2",
+    "frames": [
+      {
+        "text": "A super catchy app headline\ngoes here",
+        "deviceType": "iphone-17-pro",
+        "backgroundColor": "#f2f8f2",
+        "frameColor": "#32394F",
+        "textStyle": {
+          "fontFamily": "Inter",
+          "fontSize": 42,
+          "fontWeight": "400",
+          "fontStyle": "normal",
+          "textDecoration": "none",
+          "textAlign": "center",
+          "lineHeight": 1.2,
+          "color": "#19bb77"
+        },
+        "scale": 1,
+        "rotation": 0,
+        "textPosition": "top",
+        "devicePosition": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "subtitle": "Change content here and the iPhone screen automatically updates too.",
+        "badge": {
+          "text": "LOGO",
+          "position": "top-left",
+          "backgroundColor": "#f2f8f2",
+          "textColor": "#19bb77" 
+        }
+      },
+      {
+        "text": "Change content here and the iPhone screen automatically updates too.",
+        "deviceType": "iphone-17-pro",
+        "backgroundColor": "#f2f8f2",
+        "frameColor": "#32394F",
+        "textStyle": {
+          "fontFamily": "Inter",
+          "fontSize": 32,
+          "fontWeight": "700",
+          "fontStyle": "normal",
+          "textDecoration": "none",
+          "textAlign": "center",
+          "lineHeight": 1.2,
+          "color": "#19bb77"
+        },
+        "scale": 1,
+        "rotation": 0,
+        "textPosition": "top", 
+        "devicePosition": {
+          "x": 0.5,
+          "y": 0.6
+        },
+        "subtitle": "A super catchy app headline",
+        "badge": {
+          "text": "FEATURED",
+          "position": "bottom-center",
+          "backgroundColor": "#047857",
+          "textColor": "#ffffff"
+        }
+      },
+      {
+        "text": "Change content here",
+        "deviceType": "iphone-17-pro",
+        "backgroundColor": "#f2f8f2",
+        "frameColor": "#32394F",
+        "textStyle": {
+          "fontFamily": "Inter",
+          "fontSize": 32,
+          "fontWeight": "700",
+          "fontStyle": "normal",
+          "textDecoration": "none",
+          "textAlign": "center",
+          "lineHeight": 1.2,
+          "color": "#19bb77"
+        },
+        "scale": 1,
+        "rotation": 0,
+        "textPosition": "top",
+        "devicePosition": {
+          "x": 0.5,
+          "y": 0.6
+        },
+        "subtitle": "A super helpful feature",
+        "badge": {
+          "text": "FEATURED",
+          "position": "bottom-center",
+          "backgroundColor": "#047857",
+          "textColor": "#ffffff"
+        }
+      },
+      {
+        "text": "Change content here",
+        "deviceType": "iphone-17-pro",
+        "backgroundColor": "#f2f8f2",
+        "frameColor": "#32394F",
+        "textStyle": {
+          "fontFamily": "Inter",
+          "fontSize": 32,
+          "fontWeight": "700",
+          "fontStyle": "normal",
+          "textDecoration": "none",
+          "textAlign": "center",
+          "lineHeight": 1.2,
+          "color": "#19bb77"
+        },
+        "scale": 1,
+        "rotation": 0,
+        "textPosition": "top",
+        "devicePosition": {
+          "x": 0.5,
+          "y": 0.6
+        },
+        "subtitle": "A super helpful feature",
+        "badge": {
+          "text": "FEATURED",
+          "position": "bottom-center",
+          "backgroundColor": "#047857",
+          "textColor": "#ffffff"
+        }
+      },
+      {
+        "text": "Change content here",
+        "deviceType": "iphone-17-pro",
+        "backgroundColor": "#f2f8f2",
+        "frameColor": "#32394F",
+        "textStyle": {
+          "fontFamily": "Inter",
+          "fontSize": 32,
+          "fontWeight": "700",
+          "fontStyle": "normal",
+          "textDecoration": "none",
+          "textAlign": "center",
+          "lineHeight": 1.2,
+          "color": "#19bb77"
+        },
+        "scale": 1,
+        "rotation": 0,
+        "textPosition": "top",
+        "devicePosition": {
+          "x": 0.5,
+          "y": 0.6
+        },
+        "subtitle": "A super helpful feature",
+        "badge": {
+          "text": "FEATURED",
+          "position": "bottom-center",
+          "backgroundColor": "#047857",
+          "textColor": "#ffffff"
+        }
+      },
+      {
+        "text": "Change content here",
+        "deviceType": "iphone-17-pro",
+        "backgroundColor": "#f2f8f2",
+        "frameColor": "#32394F",
+        "textStyle": {
+          "fontFamily": "Inter",
+          "fontSize": 32,
+          "fontWeight": "700",
+          "fontStyle": "normal",
+          "textDecoration": "none",
+          "textAlign": "center",
+          "lineHeight": 1.2,
+          "color": "#19bb77"
+        },
+        "scale": 1,
+        "rotation": 15,
+        "textPosition": "top",
+        "devicePosition": {
+          "x": 0.5,
+          "y": 0.7
+        },
+        "subtitle": "A super helpful feature",
+        "badge": {
+          "text": "FEATURED",
+          "position": "bottom-center",
+          "backgroundColor": "#047857",
+          "textColor": "#ffffff"
+        }
+      }
+    ]
+  },
+  {
     id: 'minimal-clean',
     name: 'Minimal Clean',
     description: 'Clean, airy layout with soft shadows and minimal distractions.',
@@ -56,6 +244,7 @@ export const TEMPLATES: Template[] = [
       }
     ]
   },
+  
   {
     id: 'bold-gradient',
     name: 'Bold Gradient',

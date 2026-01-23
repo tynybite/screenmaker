@@ -16,6 +16,20 @@ export interface TextStyle {
   color: string;
 }
 
+export type TextPosition = 'top' | 'bottom' | 'overlay-top' | 'overlay-bottom';
+
+export interface DevicePosition {
+  x: number; // 0-1 normalized (0.5 = center)
+  y: number; // 0-1 normalized (0.5 = center)
+}
+
+export interface Badge {
+  text: string;
+  position: 'top-left' | 'top-right' | 'bottom-center';
+  backgroundColor?: string;
+  textColor?: string;
+}
+
 export interface Frame {
   id: string;
   text: string;
@@ -23,11 +37,19 @@ export interface Frame {
   screenshot?: string;
   scale: number;
   rotation: number;
+  x: number;
+  y: number;
   frameColor?: string;
   backgroundColor?: string;
   textStyle: TextStyle;
   textRotation?: number;
   textScale?: number;
+  // New fields for Figma parity
+  textPosition: TextPosition;
+  devicePosition: DevicePosition;
+  subtitle?: string;
+  subtitleStyle?: TextStyle;
+  badge?: Badge;
 }
 
 export const MAX_FRAMES = 8;
@@ -35,6 +57,8 @@ export const MAX_FRAMES = 8;
 interface FrameTransform {
   scale?: number;
   rotation?: number;
+  x?: number;
+  y?: number;
 }
 
 interface FramesState {
@@ -61,6 +85,8 @@ interface FramesState {
   setZoom: (zoom: number) => void;
   // Template/Bulk Actions
   setFrames: (frames: Frame[]) => void;
+  syncStyles: (sourceIndex: number) => void;
+  applyAutoLayout: (pattern: 'center' | 'alternating') => void;
 }
 
 export const createDefaultFrame = (): Frame => ({
@@ -70,6 +96,8 @@ export const createDefaultFrame = (): Frame => ({
   screenshot: undefined,
   scale: 1,
   rotation: 0,
+  x: 0,
+  y: 0,
   backgroundColor: '#d4f5f5', // Default cyan
   textStyle: {
     fontFamily: 'Inter',
@@ -83,6 +111,12 @@ export const createDefaultFrame = (): Frame => ({
   },
   textRotation: 0,
   textScale: 1,
+  // New defaults
+  textPosition: 'top',
+  devicePosition: { x: 0.5, y: 0.5 },
+  subtitle: undefined,
+  subtitleStyle: undefined,
+  badge: undefined,
 });
 
 // Initialize with 5 default frames (matching reference)
@@ -241,4 +275,55 @@ export const useFramesStore = create<FramesState>((set, get) => ({
     frames: newFrames,
     activeFrameIndex: 0 
   }),
+
+  syncStyles: (sourceIndex) => {
+    const { frames } = get();
+    const sourceFrame = frames[sourceIndex];
+    if (!sourceFrame) return;
+
+    const newFrames = frames.map((frame, index) => {
+      if (index === sourceIndex) return frame;
+      return {
+        ...frame,
+        textStyle: { ...sourceFrame.textStyle },
+        backgroundColor: sourceFrame.backgroundColor,
+        frameColor: sourceFrame.frameColor,
+        deviceType: sourceFrame.deviceType,
+        badge: sourceFrame.badge ? { ...sourceFrame.badge } : undefined,
+        // Also sync text position for consistency
+        textPosition: sourceFrame.textPosition,
+      };
+    });
+    set({ frames: newFrames });
+  },
+
+  applyAutoLayout: (pattern) => {
+    const { frames } = get();
+    const newFrames = frames.map((frame, index) => {
+      let textPosition = frame.textPosition;
+      let devicePosition = frame.devicePosition;
+      
+      if (pattern === 'center') {
+         textPosition = 'top';
+         devicePosition = { x: 0.5, y: 0.6 }; // Slightly lower to clear text
+      } else if (pattern === 'alternating') {
+         // Even: Text Top, Device Bottom
+         // Odd: Text Bottom, Device Top
+         if (index % 2 === 0) {
+            textPosition = 'top';
+            devicePosition = { x: 0.5, y: 0.6 };
+         } else {
+            textPosition = 'bottom';
+            devicePosition = { x: 0.5, y: 0.4 };
+         }
+      }
+
+      return {
+        ...frame,
+        textPosition,
+        devicePosition,
+      };
+    });
+    set({ frames: newFrames });
+  },
 }));

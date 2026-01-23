@@ -1,15 +1,22 @@
 'use client';
 
 import React from 'react';
-import { ChevronDown, Eye, EyeOff, Minus, Plus } from 'lucide-react';
+import { ChevronDown, Minus, Plus, Zap, LayoutTemplate, ShoppingBag } from 'lucide-react';
 
 interface FrameTimelineProps {
   totalFrames: number;
   activeFrameIndex: number;
   dimensions: { width: number; height: number };
   zoom: number;
+  // Controls
+  isStorePreview: boolean;
+  isCollapsed: boolean;
   onSelectFrame: (index: number) => void;
   onSetZoom: (zoom: number) => void;
+  onToggleStorePreview: () => void;
+  onToggleCollapse: () => void;
+  onSyncStyles: () => void;
+  onAutoLayout: () => void;
 }
 
 export const FrameTimeline = ({
@@ -17,21 +24,54 @@ export const FrameTimeline = ({
   activeFrameIndex,
   dimensions,
   zoom,
+  isStorePreview,
+  isCollapsed,
   onSelectFrame,
   onSetZoom,
+  onToggleStorePreview,
+  onToggleCollapse,
+  onSyncStyles,
+  onAutoLayout,
 }: FrameTimelineProps) => {
   return (
-    <div className="h-14 bg-[#fafafa] border-t border-gray-200 flex items-center justify-between px-4">
-      {/* Left: Panel controls */}
-      <div className="flex items-center gap-2">
-        <button className="w-7 h-7 rounded flex items-center justify-center hover:bg-gray-100 transition-colors">
-          <Eye className="w-4 h-4 text-gray-500" />
+    <div className={`bg-[#fafafa] border-t border-gray-200 flex items-center justify-between px-4 transition-all duration-300 ${isCollapsed ? 'h-10' : 'h-16'}`}>
+      {/* Left: Action + View controls */}
+      <div className="flex items-center gap-1">
+        {/* Action Tools (Grouped) */}
+        <div className="flex items-center gap-0.5 bg-gray-100 p-1 rounded-lg mr-2">
+          <button 
+            onClick={onSyncStyles}
+            className="w-7 h-7 rounded flex items-center justify-center hover:bg-white hover:shadow-sm text-amber-500 transition-all"
+            title="Sync Styles to All Frames"
+          >
+            <Zap className="w-4 h-4 fill-amber-500" />
+          </button>
+          <button 
+            onClick={onAutoLayout}
+            className="w-7 h-7 rounded flex items-center justify-center hover:bg-white hover:shadow-sm text-blue-500 transition-all"
+            title="Cycle Auto Layout"
+          >
+            <LayoutTemplate className="w-4 h-4" />
+          </button>
+        </div>
+
+        {/* View Tools */}
+        <button 
+          onClick={onToggleStorePreview}
+          className={`w-7 h-7 rounded flex items-center justify-center transition-colors ${isStorePreview ? 'bg-indigo-100 text-indigo-600' : 'hover:bg-gray-100 text-gray-500'}`}
+          title="App Store Preview"
+        >
+          <ShoppingBag className="w-4 h-4" />
         </button>
-        <button className="w-7 h-7 rounded flex items-center justify-center hover:bg-gray-100 transition-colors">
-          <EyeOff className="w-4 h-4 text-gray-500" />
-        </button>
-        <button className="w-7 h-7 rounded flex items-center justify-center hover:bg-gray-100 transition-colors">
-          <ChevronDown className="w-4 h-4 text-gray-500" />
+        
+        <div className="w-px h-4 bg-gray-300 mx-1" />
+
+        <button 
+          onClick={onToggleCollapse}
+          className={`w-7 h-7 rounded flex items-center justify-center hover:bg-gray-100 text-gray-500 transition-all ${isCollapsed ? 'rotate-180' : ''}`}
+          title="Collapse Timeline"
+        >
+          <ChevronDown className="w-4 h-4" />
         </button>
       </div>
 
