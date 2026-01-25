@@ -99,6 +99,11 @@ interface FramesState {
   setFrames: (frames: Frame[]) => void;
   syncStyles: (sourceIndex: number) => void;
   applyAutoLayout: (pattern: 'center' | 'alternating') => void;
+  
+  // Global Batch Actions
+  updateAllFramesDevice: (deviceType: string) => void;
+  updateAllFramesBackgroundColor: (color: string) => void;
+  updateAllFramesFont: (fontFamily: string) => void;
 
   // Project Actions
   loadProject: (data: ProjectData) => void;
@@ -350,6 +355,27 @@ export const useFramesStore = create<FramesState>()(
         devicePosition,
       };
     });
+    set({ frames: newFrames });
+  },
+
+  updateAllFramesDevice: (deviceType) => {
+    const { frames } = get();
+    const newFrames = frames.map(frame => ({ ...frame, deviceType }));
+    set({ frames: newFrames });
+  },
+
+  updateAllFramesBackgroundColor: (color) => {
+    const { frames } = get();
+    const newFrames = frames.map(frame => ({ ...frame, backgroundColor: color }));
+    set({ frames: newFrames });
+  },
+
+  updateAllFramesFont: (fontFamily) => {
+    const { frames } = get();
+    const newFrames = frames.map(frame => ({
+      ...frame,
+      textStyle: { ...frame.textStyle, fontFamily }
+    }));
     set({ frames: newFrames });
   },
 

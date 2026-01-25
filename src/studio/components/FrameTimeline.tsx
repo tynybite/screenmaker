@@ -1,7 +1,10 @@
 'use client';
 
 import React from 'react';
-import { ChevronDown, Minus, Plus, Zap, LayoutTemplate, ShoppingBag } from 'lucide-react';
+import { ChevronDown, Minus, Plus, ShoppingBag, Smartphone, Type } from 'lucide-react';
+import { useFramesStore } from '@/store/frames.store';
+import { DEVICES } from '@/studio/config/devices';
+import { GOOGLE_FONTS } from '@/studio/config/fonts';
 
 interface FrameTimelineProps {
   totalFrames: number;
@@ -37,22 +40,62 @@ export const FrameTimeline = ({
     <div className={`bg-[#fafafa] border-t border-gray-200 flex items-center justify-between px-4 transition-all duration-300 ${isCollapsed ? 'h-10' : 'h-16'}`}>
       {/* Left: Action + View controls */}
       <div className="flex items-center gap-1">
-        {/* Action Tools (Grouped) */}
-        <div className="flex items-center gap-0.5 bg-gray-100 p-1 rounded-lg mr-2">
-          <button 
-            onClick={onSyncStyles}
-            className="w-7 h-7 rounded flex items-center justify-center hover:bg-white hover:shadow-sm text-amber-500 transition-all"
-            title="Sync Styles to All Frames"
-          >
-            <Zap className="w-4 h-4 fill-amber-500" />
-          </button>
-          <button 
-            onClick={onAutoLayout}
-            className="w-7 h-7 rounded flex items-center justify-center hover:bg-white hover:shadow-sm text-blue-500 transition-all"
-            title="Cycle Auto Layout"
-          >
-            <LayoutTemplate className="w-4 h-4" />
-          </button>
+        {/* Global Properties Controls */}
+        <div className="flex items-center gap-2 mr-4 bg-white/50 p-1 rounded-lg border border-gray-100">
+          
+          {/* Global Device */}
+          <div className="relative group">
+            <select
+              className="appearance-none pl-7 pr-3 py-1 bg-white border border-gray-200 rounded text-xs font-medium text-gray-600 hover:border-blue-400 focus:border-blue-500 focus:outline-none transition-colors cursor-pointer w-32 truncate"
+              onChange={(e) => useFramesStore.getState().updateAllFramesDevice(e.target.value)}
+              title="Set device for all frames"
+              defaultValue=""
+            >
+              <option value="" disabled selected>Device...</option>
+              {Object.values(DEVICES).map(device => (
+                <option key={device.id} value={device.id}>{device.name}</option>
+              ))}
+            </select>
+            <Smartphone className="w-3.5 h-3.5 text-gray-400 absolute left-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+          </div>
+
+          {/* Global Font */}
+          <div className="relative group">
+            <select
+              className="appearance-none pl-7 pr-3 py-1 bg-white border border-gray-200 rounded text-xs font-medium text-gray-600 hover:border-blue-400 focus:border-blue-500 focus:outline-none transition-colors cursor-pointer w-28 truncate"
+              onChange={(e) => {
+                const font = e.target.value;
+                // Load the font
+                const link = document.createElement('link');
+                link.href = `https://fonts.googleapis.com/css2?family=${font.replace(/ /g, '+')}:wght@400;700&display=swap`;
+                link.rel = 'stylesheet';
+                document.head.appendChild(link);
+                // Update store
+                useFramesStore.getState().updateAllFramesFont(font);
+              }}
+              title="Set font for all frames"
+              defaultValue=""
+            >
+              <option value="" disabled selected>Font...</option>
+              {GOOGLE_FONTS.map(font => (
+                <option key={font} value={font} style={{ fontFamily: font }}>{font}</option>
+              ))}
+            </select>
+            <Type className="w-3.5 h-3.5 text-gray-400 absolute left-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+          </div>
+
+          {/* Global Background */}
+          <div className="relative group flex items-center">
+            <div className="relative overflow-hidden w-6 h-6 rounded border border-gray-200 cursor-pointer hover:border-blue-400 transition-colors shadow-sm">
+              <input 
+                type="color" 
+                className="absolute inset-0 w-[150%] h-[150%] -top-1/4 -left-1/4 cursor-pointer p-0 border-0"
+                onChange={(e) => useFramesStore.getState().updateAllFramesBackgroundColor(e.target.value)}
+                title="Set background color for all frames"
+              />
+            </div>
+          </div>
+
         </div>
 
         {/* View Tools */}

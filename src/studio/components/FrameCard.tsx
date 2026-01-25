@@ -24,6 +24,9 @@ interface FrameCardProps {
   badge?: Badge;
   onSelect: (context: 'text' | 'device' | 'background' | 'uploads') => void;
   activeContext?: string;
+  // Dimensions for export
+  width?: number;
+  height?: number;
 }
 
 // Sub-component for text block
@@ -33,7 +36,8 @@ const TextBlock = ({
   textTransform = { rotation: 0, scale: 1 },
   isEditing,
   onTransformChange,
-  onDelete
+  onDelete,
+  width,
 }: {
   text: string;
   textStyle?: TextStyle;
@@ -41,10 +45,15 @@ const TextBlock = ({
   isEditing: boolean;
   onTransformChange?: (t: { rotation?: number; scale?: number }) => void;
   onDelete?: () => void;
+  width?: number;
 }) => {
+  // Calculate scale factor if this is an export frame (width prop passed)
+  // Base width is 250px. If width is 1080px, scale is ~4.32
+  const contextScale = width ? width / 250 : 1;
+
   const baseStyle = {
     fontFamily: textStyle?.fontFamily || 'system-ui, -apple-system, sans-serif',
-    fontSize: `${textStyle?.fontSize || 20}px`,
+    fontSize: `${(textStyle?.fontSize || 20) * contextScale}px`,
     fontWeight: textStyle?.fontWeight || 'bold',
     fontStyle: textStyle?.fontStyle || 'normal',
     textDecoration: textStyle?.textDecoration || 'none',
@@ -108,6 +117,8 @@ export const FrameCard = ({
   badge,
   onSelect,
   activeContext,
+  width,
+  height,
 }: FrameCardProps) => {
   const updateFrameTransform = useFramesStore((s) => s.updateFrameTransform);
   const updateFrameTextTransform = useFramesStore((s) => s.updateFrameTextTransform);
@@ -117,10 +128,20 @@ export const FrameCard = ({
   const deviceDef = DEVICES[deviceType] || DEVICES['iphone-17-pro'];
   const DeviceComponent = deviceDef.component;
 
-  // Constants
-  const cardWidth = 250;
-  const cardHeight = 500;
-  const deviceBaseWidth = 250 * 0.65;
+  // Constants - Use provided dimensions or defaults
+  const cardWidth = width || 250;
+  // Calculate scale factor for subtitle/other elements if this is an export frame
+  const contextScale = width ? width / 250 : 1;
+
+
+  const cardHeight = height || 500;
+  // Scale device relative to the card size. 
+  // Base scaling: 250px -> 65% width. larger cards should scale proportionally?
+  // Let's keep the relative ratio: 0.65 of width
+  const deviceBaseWidth = cardWidth * 0.65;
+  
+  // For export (large sizes), we might want to cap the device size or adjust scaling?
+  // Actually, if cardWidth is 1080 (Export), deviceBaseWidth will be ~700. This is correct.
 
   // Determine layout direction based on textPosition
   const isOverlay = textPosition.startsWith('overlay');
@@ -128,7 +149,8 @@ export const FrameCard = ({
 
   // Calculate device offset from center (for devicePosition)
   const deviceOffsetX = (devicePosition.x - 0.5) * cardWidth * 0.5;
-  const deviceOffsetY = (devicePosition.y - 0.5) * cardHeight * 0.3;
+  // Adjust Y range slightly
+  const deviceOffsetY = (devicePosition.y - 0.5) * cardHeight * 0.5;
 
   // Text area component
   const TextArea = (
@@ -144,13 +166,14 @@ export const FrameCard = ({
         isEditing={isSelected && activeContext === 'text'}
         onTransformChange={(t) => updateFrameTextTransform(index, t)}
         onDelete={() => updateFrameText(index, '')}
+        width={cardWidth} // Pass current width (250 or export width)
       />
       {subtitle && (
         <span 
           className="block mt-2 opacity-80"
           style={{
             fontFamily: subtitleStyle?.fontFamily || textStyle?.fontFamily || 'system-ui',
-            fontSize: `${(subtitleStyle?.fontSize || 14)}px`,
+            fontSize: `${(subtitleStyle?.fontSize || 14) * contextScale}px`,
             color: subtitleStyle?.color || textStyle?.color || '#666666',
             textAlign: 'center',
           }}
@@ -172,8 +195,8 @@ export const FrameCard = ({
           <TransformControls
             scale={scale}
             rotation={rotation}
-            x={useFramesStore.getState().frames[index].x || 0}
-            y={useFramesStore.getState().frames[index].y || 0}
+            x={x}
+            y={y}
             canvasScale={1}
             onTransformChange={(t) => updateFrameTransform(index, t)}
           >
@@ -191,7 +214,7 @@ export const FrameCard = ({
         <div
           onClick={(e) => { e.stopPropagation(); onSelect('device'); }}
           style={{
-            transform: `translate(${useFramesStore.getState().frames[index].x || 0}px, ${useFramesStore.getState().frames[index].y || 0}px) scale(${scale}) rotate(${rotation}deg)`,
+            transform: `translate(${x}px, ${y}px) scale(${scale}) rotate(${rotation}deg)`,
             transformOrigin: 'center center',
             transition: 'transform 0.2s ease-out'
           }}

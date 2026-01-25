@@ -56,17 +56,21 @@ type SidebarItem = typeof SIDEBAR_ITEMS[number]['id'];
 // MAIN COMPONENT
 // ============================================================================
 
+import { ExportDialog } from '@/studio/components/ExportDialog';
+import { generateExport } from '@/studio/utils/export-generator';
+
 export default function StudioPage() {
   // Config
   const fileInputRef = useRef<HTMLInputElement>(null);
   
-  // State
   // State
   const [activePanel, setActivePanel] = useState<SidebarItem | null>('templates');
   const [textPanelMode, setTextPanelMode] = useState<'insert' | 'edit'>('insert');
   const [isStorePreview, setIsStorePreview] = useState(false);
   const [isTimelineCollapsed, setIsTimelineCollapsed] = useState(false);
   const [isProjectManagerOpen, setIsProjectManagerOpen] = useState(false);
+  const [isExportDialogOpen, setIsExportDialogOpen] = useState(false);
+  const [isExporting, setIsExporting] = useState(false);
   const [isEditingTitle, setIsEditingTitle] = useState(false);
   
   // Frames Store
@@ -119,9 +123,21 @@ export default function StudioPage() {
   }, [setActiveFrame]);
 
   const handleExport = useCallback(() => {
-    // TODO: Implement multi-frame export
-    console.log('Export all frames');
+    setIsExportDialogOpen(true);
   }, []);
+
+  const handleRunExport = async (selectedSizes: any[]) => {
+    try {
+      setIsExporting(true);
+      await generateExport(frames, selectedSizes, projectName);
+      setIsExportDialogOpen(false);
+    } catch (error) {
+      console.error('Export failed:', error);
+      alert('Failed to generate export. Please try again.');
+    } finally {
+      setIsExporting(false);
+    }
+  };
   
   const handleSyncStyles = useCallback(() => {
     syncStyles(activeFrameIndex);
@@ -395,6 +411,13 @@ export default function StudioPage() {
       <ProjectManagerDialog 
         isOpen={isProjectManagerOpen} 
         onClose={() => setIsProjectManagerOpen(false)} 
+      />
+
+      <ExportDialog 
+        isOpen={isExportDialogOpen} 
+        onClose={() => setIsExportDialogOpen(false)} 
+        onExport={handleRunExport}
+        isExporting={isExporting}
       />
     </div>
   );

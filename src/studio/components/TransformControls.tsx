@@ -145,25 +145,25 @@ export const TransformControls = ({
       {/* Selection Border (Around Content) */}
       <div className="absolute inset-0 border-2 border-blue-500 rounded-3xl pointer-events-none z-20" />
 
-      {/* Resize Handle (Bottom Right) */}
+      {/* Resize Handle (Top Right) */}
       <div 
         className={`${handleStyle}`}
         style={{ 
-          bottom: -15, 
+          top: -15, 
           right: -15,
           transform: `scale(${1/scale})`, 
         }}
         onMouseDown={handleResizeStart}
         title="Resize"
       >
-        <Maximize2 className="w-3 h-3 rotate-90" />
+        <Maximize2 className="w-3 h-3 -rotate-90" />
       </div>
 
-      {/* Rotate Handle (Bottom Center) */}
+      {/* Rotate Handle (Top Center) */}
       <div 
         className={`${handleStyle}`}
         style={{ 
-          bottom: -40, 
+          top: -40, 
           left: '50%',
           marginLeft: -12,
           transform: `scale(${1/scale})`,
@@ -174,13 +174,13 @@ export const TransformControls = ({
         <RotateCw className="w-3 h-3" />
       </div>
 
-      {/* Delete Button (Top Right) */}
+      {/* Delete Button (Top Left) */}
       {onDelete && (
         <div
           className="absolute w-6 h-6 bg-red-500 border border-red-600 rounded-full shadow-md flex items-center justify-center cursor-pointer hover:bg-red-600 text-white z-50"
           style={{
             top: -12,
-            right: -12,
+            left: -12,
             transform: `scale(${1/scale})`,
           }}
           onClick={(e) => {
