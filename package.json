@@ -30,6 +30,7 @@
     "three": "^0.182.0",
     "use-image": "^1.1.4",
     "uuid": "^13.0.0",
+    "zundo": "^2.3.0",
     "zustand": "^5.0.10"
   },
   "devDependencies": {

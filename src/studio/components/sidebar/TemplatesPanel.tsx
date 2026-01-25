@@ -4,6 +4,7 @@ import { useFramesStore, createDefaultFrame, Frame } from '@/store/frames.store'
 import { TEMPLATES, Template } from '@/studio/config/templates';
 import { LayoutTemplate, Search, Sparkles, X } from 'lucide-react';
 import { v4 as uuid } from 'uuid';
+import { DynamicTemplateThumbnail } from './DynamicTemplateThumbnail';
 
 // Modal Component
 const ConfirmationModal = ({ 
@@ -63,70 +64,8 @@ const ConfirmationModal = ({
   );
 };
 
-// Generative Thumbnail Component
-const TemplateThumbnail = ({ template }: { template: Template }) => {
-  // colors derived from template or default
-  const baseColor = template.frames[0]?.backgroundColor || '#333';
-  const accentColor = template.frames[0]?.frameColor || '#000';
-  
-  return (
-    <div className="relative w-full h-full overflow-hidden bg-[#1a1a1a] group-hover:bg-[#222] transition-colors">
-      {/* Abstract Background */}
-      <div 
-        className="absolute inset-0 opacity-20"
-        style={{ 
-          background: `
-            radial-gradient(circle at 0% 0%, ${baseColor} 0%, transparent 50%),
-            radial-gradient(circle at 100% 100%, ${baseColor} 0%, transparent 50%)
-          `
-        }} 
-      />
-
-      {/* 3 Floating Phones Composition */}
-      <div className="absolute inset-0 flex items-center justify-center translate-y-4 group-hover:translate-y-2 transition-transform duration-500 ease-out">
-        {/* Left Phone (Back) */}
-        <div 
-          className="absolute w-16 h-28 rounded-[10px] shadow-2xl -translate-x-12 translate-y-2 -rotate-12 opacity-60 scale-90 border-[1px] border-white/10"
-          style={{ background: baseColor }}
-        >
-           <div className="absolute top-2 left-2 right-2 h-2 bg-white/20 rounded-full" />
-           <div className="absolute top-6 left-2 right-6 h-12 bg-white/10 rounded-md" />
-        </div>
-
-        {/* Right Phone (Back) */}
-        <div 
-          className="absolute w-16 h-28 rounded-[10px] shadow-2xl translate-x-12 translate-y-2 rotate-12 opacity-60 scale-90 border-[1px] border-white/10"
-          style={{ background: baseColor }}
-        >
-           <div className="absolute top-2 left-2 right-2 h-2 bg-black/10 rounded-full" />
-           <div className="absolute bottom-4 left-2 right-2 h-8 bg-black/5 rounded-md" />
-        </div>
-
-        {/* Center Phone (Front) */}
-        <div 
-          className="absolute w-20 h-36 rounded-[14px] shadow-2xl z-10 border-[3px] border-[#333] bg-white overflow-hidden group-hover:scale-105 transition-transform duration-300"
-          style={{ borderColor: accentColor }}
-        >
-          {/* Mock UI */}
-          <div className="absolute inset-0 flex flex-col" style={{ background: baseColor }}>
-             {/* Header */}
-             <div className="h-8 w-full bg-black/5 flex items-center justify-center">
-                <div className="w-8 h-1 bg-black/20 rounded-full" />
-             </div>
-             {/* Content */}
-             <div className="flex-1 p-2 space-y-2">
-                <div className="w-12 h-12 rounded-full bg-white/20 mx-auto" />
-                <div className="w-full h-2 bg-white/30 rounded-full" />
-                <div className="w-2/3 h-2 bg-white/20 rounded-full mx-auto" />
-             </div>
-             {/* Bottom Button */}
-             <div className="m-2 h-6 bg-black/20 rounded-md" />
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-};
+// DynamicTemplateThumbnail is imported from ./DynamicTemplateThumbnail.tsx
+// It generates thumbnails dynamically based on template frame configurations
 
 export const TemplatesPanel = () => {
   const { setFrames } = useFramesStore();
@@ -203,8 +142,8 @@ export const TemplatesPanel = () => {
                 className="group relative flex flex-col text-left bg-[#141414] rounded-2xl overflow-hidden border border-[#262626] hover:border-indigo-500/50 hover:shadow-[0_0_20px_rgba(99,102,241,0.15)] transition-all duration-300"
               >
                 {/* Thumbnail Area */}
-                <div className="h-44 w-full relative bg-[#111]">
-                    <TemplateThumbnail template={template} />
+                <div className="h-52 w-full relative bg-[#0c0c0c]">
+                    <DynamicTemplateThumbnail template={template} />
                     
                     {/* Badge */}
                     <div className="absolute top-3 right-3 px-2 py-1 bg-black/60 backdrop-blur-md rounded-md border border-white/5 flex items-center gap-1.5 shadow-xl">

@@ -213,34 +213,37 @@ export const TEMPLATES: Template[] = [
     id: 'minimal-clean',
     name: 'Minimal Clean',
     description: 'Clean, airy layout with soft shadows and minimal distractions.',
-    thumbnail: 'linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%)',
+    thumbnail: 'linear-gradient(135deg, #f9fafb 0%, #e5e7eb 100%)',
     frames: [
       {
-        text: 'Simplify Your Workflow',
-        deviceType: 'iphone-17-pro',
+        text: 'Simplify Your\nWorkflow',
+        deviceType: 'pixel-pro',
         backgroundColor: '#FFFFFF',
-        frameColor: '#32394F',
-        textStyle: { ...DEFAULT_TEXT_STYLE, color: '#1a1a1a', fontSize: 48 },
+        frameColor: '#e5e7eb',
+        textStyle: { ...DEFAULT_TEXT_STYLE, color: '#111827', fontSize: 48, fontWeight: '800' },
         scale: 1,
         rotation: 0,
+        subtitle: 'Experience clarity like never before.'
       },
       {
-        text: 'Focus on What Matters',
-        deviceType: 'iphone-17-pro',
-        backgroundColor: '#F5F5F5',
-        frameColor: '#32394F',
-        textStyle: { ...DEFAULT_TEXT_STYLE, color: '#1a1a1a', fontSize: 48 },
-        scale: 1,
+        text: 'Focus on\nWhat Matters',
+        deviceType: 'pixel-pro',
+        backgroundColor: '#f9fafb',
+        frameColor: '#e5e7eb',
+        textStyle: { ...DEFAULT_TEXT_STYLE, color: '#111827', fontSize: 48, fontWeight: '800' },
+        scale: 1.05,
         rotation: 0,
+        subtitle: 'Distraction-free environment.'
       },
       {
-        text: 'Achieve More',
-        deviceType: 'iphone-17-pro',
+        text: 'Achieve\nMore',
+        deviceType: 'pixel-pro',
         backgroundColor: '#FFFFFF',
-        frameColor: '#32394F',
-        textStyle: { ...DEFAULT_TEXT_STYLE, color: '#1a1a1a', fontSize: 48 },
+        frameColor: '#e5e7eb',
+        textStyle: { ...DEFAULT_TEXT_STYLE, color: '#111827', fontSize: 48, fontWeight: '800' },
         scale: 1,
         rotation: 0,
+        subtitle: 'Boost productivity instantly.'
       }
     ]
   },
@@ -252,21 +255,20 @@ export const TEMPLATES: Template[] = [
     thumbnail: 'linear-gradient(to right, #ff7e5f, #feb47b)',
     frames: [
       {
-        text: 'STAND OUT',
-        deviceType: 'iphone-17-pro',
-        backgroundColor: '#FF7E5F', // Fallback
-        // In a real app we might want gradient support in Frame, handling simple bg color for now
+        text: 'STAND\nOUT',
+        deviceType: 'samsung-s25',
+        backgroundColor: '#ff7e5f', 
         frameColor: '#000000',
-        textStyle: { ...DEFAULT_TEXT_STYLE, color: '#FFFFFF', fontWeight: '800', fontSize: 60 },
+        textStyle: { ...DEFAULT_TEXT_STYLE, color: '#FFFFFF', fontWeight: '900', fontSize: 72 },
         scale: 1.1,
         rotation: -5,
       },
       {
-        text: 'MAKE NOISE',
-        deviceType: 'iphone-17-pro',
-        backgroundColor: '#FEB47B',
+        text: 'MAKE\nNOISE',
+        deviceType: 'samsung-s25',
+        backgroundColor: '#feb47b',
         frameColor: '#000000',
-        textStyle: { ...DEFAULT_TEXT_STYLE, color: '#FFFFFF', fontWeight: '800', fontSize: 60 },
+        textStyle: { ...DEFAULT_TEXT_STYLE, color: '#FFFFFF', fontWeight: '900', fontSize: 72 },
         scale: 1.1,
         rotation: 5,
       }
@@ -279,22 +281,24 @@ export const TEMPLATES: Template[] = [
     thumbnail: '#121212',
     frames: [
       {
-        text: 'Powerful Analytics',
-        deviceType: 'iphone-17-pro',
-        backgroundColor: '#121212',
-        frameColor: '#2A2A2A',
-        textStyle: { ...DEFAULT_TEXT_STYLE, color: '#E0E0E0' },
+        text: 'Powerful\nAnalytics',
+        deviceType: 'oneplus-15',
+        backgroundColor: '#0f0f0f',
+        frameColor: '#333333',
+        textStyle: { ...DEFAULT_TEXT_STYLE, color: '#4ade80' }, // Neon Green
         scale: 1,
         rotation: 0,
+        devicePosition: { x: 0.5, y: 0.6 }
       },
       {
-        text: 'Real-time Insights',
-        deviceType: 'iphone-17-pro',
-        backgroundColor: '#1E1E1E',
-        frameColor: '#2A2A2A',
-        textStyle: { ...DEFAULT_TEXT_STYLE, color: '#E0E0E0' },
+        text: 'Real-time\nInsights',
+        deviceType: 'oneplus-15',
+        backgroundColor: '#1a1a1a',
+        frameColor: '#333333',
+        textStyle: { ...DEFAULT_TEXT_STYLE, color: '#4ade80' },
         scale: 1,
         rotation: 0,
+        devicePosition: { x: 0.5, y: 0.6 }
       }
     ]
   },
@@ -306,30 +310,33 @@ export const TEMPLATES: Template[] = [
     frames: [
       {
         text: 'Feature One',
-        deviceType: 'iphone-17-pro',
+        deviceType: 'iphone-17',
         backgroundColor: '#007AFF',
         frameColor: '#FFFFFF',
         textStyle: { ...DEFAULT_TEXT_STYLE, color: '#FFFFFF', fontWeight: '600' },
         scale: 0.9,
         rotation: 0,
+        subtitle: 'The best feature ever.'
       },
       {
         text: 'Feature Two',
-        deviceType: 'iphone-17-pro',
-        backgroundColor: '#007AFF',
+        deviceType: 'iphone-17',
+        backgroundColor: '#0A84FF',
         frameColor: '#FFFFFF',
         textStyle: { ...DEFAULT_TEXT_STYLE, color: '#FFFFFF', fontWeight: '600' },
         scale: 0.9,
         rotation: 0,
+        subtitle: 'Even better than the first.'
       },
       {
         text: 'Feature Three',
-        deviceType: 'iphone-17-pro',
+        deviceType: 'iphone-17',
         backgroundColor: '#007AFF',
         frameColor: '#FFFFFF',
         textStyle: { ...DEFAULT_TEXT_STYLE, color: '#FFFFFF', fontWeight: '600' },
         scale: 0.9,
         rotation: 0,
+        subtitle: 'You will love this.'
       }
     ]
   }

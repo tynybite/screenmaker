@@ -3,7 +3,8 @@
 import React from 'react';
 import { FrameCard } from './FrameCard';
 import { FrameToolbar } from './FrameToolbar';
-import { MAX_FRAMES, Frame } from '@/store/frames.store';
+import { MAX_FRAMES, Frame, ViewMode } from '@/store/frames.store';
+import { DEVICES } from '@/studio/config/devices';
 
 interface EditorCanvasProps {
   frames: Frame[];
@@ -16,6 +17,7 @@ interface EditorCanvasProps {
   zoom: number;
   activePanel: string;
   isStorePreview?: boolean;
+  viewMode: ViewMode;
 }
 
 export const EditorCanvas = ({
@@ -29,6 +31,7 @@ export const EditorCanvas = ({
   zoom,
   activePanel,
   isStorePreview,
+  viewMode,
 }: EditorCanvasProps) => {
   return (
     <div 
@@ -88,7 +91,8 @@ export const EditorCanvas = ({
               index={index}
               isSelected={!isStorePreview && activeFrameIndex === index}
               text={frame.text}
-              deviceType={frame.deviceType}
+              // Override device type based on view mode
+              deviceType={viewMode === 'phone' ? frame.deviceType : viewMode}
               screenshot={frame.screenshot}
               scale={frame.scale}
               rotation={frame.rotation}

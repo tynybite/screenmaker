@@ -4,6 +4,8 @@ import { SamsungS25Frame } from '../components/devices/SamsungS25Frame';
 import { PixelProFrame } from '../components/devices/PixelProFrame';
 import { OnePlus15Frame } from '../components/devices/OnePlus15Frame';
 import { VivoX200Frame } from '../components/devices/VivoX200Frame';
+import { Tablet7Frame } from '../components/devices/Tablet7Frame';
+import { Tablet10Frame } from '../components/devices/Tablet10Frame';
 
 export interface DeviceDefinition {
   id: string;
@@ -62,6 +64,22 @@ export const DEVICES: Record<string, DeviceDefinition> = {
     height: 904,
     aspectRatio: 9 / 20,
     component: VivoX200Frame,
+  },
+  'tablet-7': {
+    id: 'tablet-7',
+    name: '7" Tablet',
+    width: 1200,
+    height: 1920,
+    aspectRatio: 1200 / 1920,
+    component: Tablet7Frame,
+  },
+  'tablet-10': {
+    id: 'tablet-10',
+    name: '10" Tablet',
+    width: 1800,
+    height: 2560,
+    aspectRatio: 1800 / 2560,
+    component: Tablet10Frame,
   },
 };
 

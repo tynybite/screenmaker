@@ -25,35 +25,45 @@ export const GenericPhoneFrame = ({
   frameColor = '#32394F',
   cameraType = 'dynamic-island',
 }: GenericPhoneFrameProps) => {
+  // Use a fixed reference width for the internal coordinate system
+  // This ensures that cornerRadius (e.g. 50) and bezelWidth (e.g. 4) mean the same *shape* 
+  // regardless of the actual rendered size (width/height props).
+  const REF_WIDTH = 450;
+  const aspectRatio = width > 0 ? height / width : 2; // Default aspect ratio if width is 0
+  const REF_HEIGHT = REF_WIDTH * aspectRatio;
+
   // Constants based on design
   const outerRadius = cornerRadius + bezelWidth;
   const innerRadius = cornerRadius;
   
-  // Calculate inner dimensions
-  const innerWidth = width - (bezelWidth * 2);
-  const innerHeight = height - (bezelWidth * 2);
+  // Calculate inner dimensions based on Reference System
+  const innerWidth = REF_WIDTH - (bezelWidth * 2);
+  const innerHeight = REF_HEIGHT - (bezelWidth * 2);
 
-  // Dynamic Island / Camera dimensions (relative to width)
+  // Dynamic Island / Camera dimensions (relative to REF_WIDTH)
   const isDynamicIsland = cameraType === 'dynamic-island';
   const isPunchHole = cameraType === 'punch-hole';
   
-  const cameraWidth = isDynamicIsland ? width * 0.3 : width * 0.04;
-  const cameraHeight = isDynamicIsland ? height * 0.04 : width * 0.04;
-  const cameraY = bezelWidth + (isDynamicIsland ? height * 0.015 : height * 0.015);
-  const cameraX = (width - cameraWidth) / 2;
+  const cameraWidth = isDynamicIsland ? REF_WIDTH * 0.3 : REF_WIDTH * 0.04;
+  const cameraHeight = isDynamicIsland ? REF_HEIGHT * 0.04 : REF_WIDTH * 0.04;
+  const cameraY = bezelWidth + (isDynamicIsland ? REF_HEIGHT * 0.015 : REF_HEIGHT * 0.015);
+  const cameraX = (REF_WIDTH - cameraWidth) / 2;
+
+  // Generate unique ID for this instance to avoid mask conflicts
+  const uniqueId = React.useId().replace(/:/g, '');
 
   return (
     <svg
       width={width}
       height={height}
-      viewBox={`0 0 ${width} ${height}`}
+      viewBox={`0 0 ${REF_WIDTH} ${REF_HEIGHT}`}
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       className={className}
       style={style}
     >
       <defs>
-        <clipPath id={`screen_mask_${width}_${height}`}>
+        <clipPath id={`screen_mask_${uniqueId}`}>
           <rect x={bezelWidth} y={bezelWidth} width={innerWidth} height={innerHeight} rx={innerRadius} />
         </clipPath>
         <filter id="shadow" x="-50%" y="-50%" width="200%" height="200%">
@@ -65,8 +75,8 @@ export const GenericPhoneFrame = ({
       <rect 
         x={0} 
         y={0} 
-        width={width} 
-        height={height} 
+        width={REF_WIDTH} 
+        height={REF_HEIGHT} 
         rx={outerRadius} 
         fill={frameColor}
         className="transition-colors duration-300"
@@ -83,7 +93,7 @@ export const GenericPhoneFrame = ({
       />
 
       {/* Screen Area */}
-      <g clipPath={`url(#screen_mask_${width}_${height})`}>
+      <g clipPath={`url(#screen_mask_${uniqueId})`}>
         {/* Background */}
         <rect x={bezelWidth} y={bezelWidth} width={innerWidth} height={innerHeight} fill="#FFFFFF" />
         
@@ -124,8 +134,8 @@ export const GenericPhoneFrame = ({
       <rect 
         x={0} 
         y={0} 
-        width={width} 
-        height={height} 
+        width={REF_WIDTH} 
+        height={REF_HEIGHT} 
         rx={outerRadius} 
         fill="white" 
         fillOpacity="0.02" 

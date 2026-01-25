@@ -1,5 +1,7 @@
 import { create } from 'zustand';
 import { v4 as uuid } from 'uuid';
+import { temporal } from 'zundo';
+import { StorageService, ProjectData } from './storage.store';
 
 // ============================================================================
 // FRAME STORE - Manages multiple frames in the canvas
@@ -61,11 +63,20 @@ interface FrameTransform {
   y?: number;
 }
 
+
+export type ViewMode = 'phone' | 'tablet-7' | 'tablet-10';
+
 interface FramesState {
+  viewMode: ViewMode;
   frames: Frame[];
   activeFrameIndex: number;
   dimensions: { width: number; height: number };
   zoom: number;
+
+  // Project Identity
+  projectId: string | null;
+  projectName: string;
+  lastSaved: number | null;
   
   // Actions
   setActiveFrame: (index: number) => void;
@@ -83,10 +94,17 @@ interface FramesState {
   updateFrameTransform: (index: number, transform: FrameTransform) => void;
   setDimensions: (width: number, height: number) => void;
   setZoom: (zoom: number) => void;
+  setViewMode: (mode: ViewMode) => void;
   // Template/Bulk Actions
   setFrames: (frames: Frame[]) => void;
   syncStyles: (sourceIndex: number) => void;
   applyAutoLayout: (pattern: 'center' | 'alternating') => void;
+
+  // Project Actions
+  loadProject: (data: ProjectData) => void;
+  setProjectName: (name: string) => void;
+  createNewProject: () => void;
+  saveProject: () => void;
 }
 
 export const createDefaultFrame = (): Frame => ({
@@ -122,11 +140,18 @@ export const createDefaultFrame = (): Frame => ({
 // Initialize with 5 default frames (matching reference)
 const initialFrames: Frame[] = Array.from({ length: 5 }, () => createDefaultFrame());
 
-export const useFramesStore = create<FramesState>((set, get) => ({
+export const useFramesStore = create<FramesState>()(
+  temporal(
+    (set, get) => ({
+      viewMode: 'phone',
   frames: initialFrames,
   activeFrameIndex: 1, // Second frame selected by default (matching reference)
   dimensions: { width: 1290, height: 2796 },
   zoom: 1,
+  
+  projectId: null,
+  projectName: 'Untitled Project',
+  lastSaved: null,
 
   setActiveFrame: (index) => set({ activeFrameIndex: index }),
 
@@ -270,8 +295,9 @@ export const useFramesStore = create<FramesState>((set, get) => ({
 
   setDimensions: (width, height) => set({ dimensions: { width, height } }),
   setZoom: (zoom) => set({ zoom }),
+  setViewMode: (mode) => set({ viewMode: mode }),
   
-  setFrames: (newFrames) => set({ 
+  setFrames: (newFrames) => set({  
     frames: newFrames,
     activeFrameIndex: 0 
   }),
@@ -326,4 +352,62 @@ export const useFramesStore = create<FramesState>((set, get) => ({
     });
     set({ frames: newFrames });
   },
-}));
+
+  // Project Actions
+  loadProject: (data) => {
+    set({
+      projectId: data.metadata.id,
+      projectName: data.metadata.name,
+      frames: data.frames,
+      activeFrameIndex: 0,
+    });
+  },
+
+  setProjectName: (name) => {
+    set({ projectName: name });
+    // Trigger auto-save if we have an ID
+    const { saveProject } = get();
+    saveProject();
+  },
+
+  createNewProject: () => {
+    const newProject = StorageService.createNewProject('Untitled Project');
+    // Add default frames
+    const defaultFrames = Array.from({ length: 3 }, () => createDefaultFrame());
+    set({
+      projectId: newProject.metadata.id,
+      projectName: newProject.metadata.name,
+      frames: defaultFrames,
+      activeFrameIndex: 0,
+    });
+    // Initial save
+    get().saveProject();
+  },
+
+  saveProject: () => {
+    const { frames, projectId, projectName } = get();
+    if (!projectId) {
+       // If no ID (first run?), create one
+       const newId = uuid();
+       set({ projectId: newId });
+       StorageService.saveProject({
+         metadata: { id: newId, name: projectName, lastModified: Date.now() },
+         frames
+       });
+       return;
+    }
+
+    StorageService.saveProject({
+      metadata: { id: projectId, name: projectName, lastModified: Date.now() },
+      frames
+    });
+    set({ lastSaved: Date.now() });
+  }
+    }),
+    {
+      limit: 50, // History limit
+      partialize: (state) => ({ frames: state.frames }), // Only undo/redo frame changes
+      equality: (a, b) => JSON.stringify(a) === JSON.stringify(b), // Simple equality check
+    }
+  )
+);
